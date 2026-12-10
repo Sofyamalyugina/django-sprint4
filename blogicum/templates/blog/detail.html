@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article>
+    <h1>{{ post.title }}</h1>
+    <p>{{ post.text }}</p>
+    <p>Автор: {{ post.author.username }}</p>
+    <p>Дата: {{ post.pub_date }}</p>
+    <p>Категория: {{ post.category.title }}</p>
+    {% if post.location %}
+      <p>Локация: {{ post.location.name }}</p>
+    {% endif %}
+    {% if post.image %}
+      <img src="{{ post.image.url }}" alt="{{ post.title }}">
+    {% endif %}
+  </article>
+
+  <section>
+    <h3>Комментарии</h3>
+    {% for comment in post.comments.all %}
+      <div>
+        <p><b>{{ comment.author.username }}</b>: {{ comment.text }}</p>
+        <p>{{ comment.created_at }}</p>
+      </div>
+    {% empty %}
+      <p>Комментариев пока нет.</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'blog:add_comment' post.id %}">
+        {% csrf_token %}
+        {{ comment_form.as_p }}
+        <button type="submit">Отправить</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}
