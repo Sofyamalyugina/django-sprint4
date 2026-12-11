@@ -1,36 +1,51 @@
 {% extends "base.html" %}
-{% block title %}{{ post.title }}{% endblock %}
+
 {% block content %}
-  <h1>{{ post.title }}</h1>
   <article>
-    {% include "includes/post_meta.html" %}
-    <p>{{ post.text|linebreaksbr }}</p>
+    <h1>{{ post.title }}</h1>
+    <p>{{ post.text }}</p>
+    <p>Автор: {{ post.author.username }}</p>
+    <p>Дата: {{ post.pub_date }}</p>
+    <p>Категория: {{ post.category.title }}</p>
+    {% if post.location %}
+      <p>Локация: {{ post.location.name }}</p>
+    {% endif %}
+    {% if post.image %}
+      <img src="{{ post.image.url }}" alt="{{ post.title }}">
+    {% endif %}
   </article>
 
-  {% if user == post.author %}
-    <p>
-      <a href="{% url 'blog:post_edit' post.id %}">Редактировать пост</a> |
-      <a href="{% url 'blog:post_delete' post.id %}">Удалить пост</a>
-    </p>
-  {% endif %}
-
-  <h3>Комментарии</h3>
-  {% for comment in post.comments.all %}
-    <div>
-      <p><b>{{ comment.author.username }}</b>: {{ comment.text }}</p>
-      <p>{{ comment.created_at }}</p>
-      {% if user == comment.author %}
-        <a href="{% url 'blog:edit_comment' post.id comment.id %}">Редактировать</a> |
-        <a href="{% url 'blog:delete_comment' post.id comment.id %}">Удалить</a>
-      {% endif %}
-    </div>
-  {% endfor %}
-
-  {% if user.is_authenticated %}
-    <form method="post" action="{% url 'blog:add_comment' post.id %}">
+  {% if is_delete %}
+    <form method="post">
       {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">Отправить</button>
+      <button type="submit">Подтвердить удаление</button>
     </form>
+  {% else %}
+    {% if user == post.author %}
+      <p>
+        <a href="{% url 'blog:post_edit' post.id %}">Редактировать пост</a> |
+        <a href="{% url 'blog:post_delete' post.id %}">Удалить пост</a>
+      </p>
+    {% endif %}
+
+    <section>
+      <h3>Комментарии</h3>
+      {% for comment in post.comments.all %}
+        <div>
+          <p><b>{{ comment.author.username }}</b>: {{ comment.text }}</p>
+          <p>{{ comment.created_at }}</p>
+        </div>
+      {% empty %}
+        <p>Комментариев пока нет.</p>
+      {% endfor %}
+
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'blog:add_comment' post.id %}">
+          {% csrf_token %}
+          {{ comment_form.as_p }}
+          <button type="submit">Отправить</button>
+        </form>
+      {% endif %}
+    </section>
   {% endif %}
 {% endblock %}
